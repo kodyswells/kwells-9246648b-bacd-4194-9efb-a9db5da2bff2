@@ -22,7 +22,7 @@ import { WhoAmIController } from './whoami.controller';
         );
 
         return {
-          secret: config.get<string>('JWT_SECRET') ?? 'dev-secret',
+          secret: config.get<string>('JWT_SECRET'),
           signOptions: { expiresIn: expiresInSeconds },
         };
       },

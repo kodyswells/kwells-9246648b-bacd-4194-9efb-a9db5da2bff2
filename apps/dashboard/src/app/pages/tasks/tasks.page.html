@@ -1,0 +1,411 @@
+<div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <!-- Top bar -->
+  <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-white/10 dark:bg-slate-950/70">
+    <div class="mx-auto max-w-7xl px-4 py-3 flex items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-xl bg-slate-900 text-white grid place-items-center dark:bg-white/10 dark:text-slate-100 border border-transparent dark:border-white/10">
+          <span class="text-sm font-semibold">TM</span>
+        </div>
+        <div>
+          <h1 class="text-base font-semibold leading-tight">Task Manager</h1>
+          <p class="text-xs text-slate-500 leading-tight dark:text-slate-400">Secure tasks with RBAC</p>
+        </div>
+      </div>
+
+      <div class="flex-1"></div>
+
+      <div class="flex items-center gap-2">
+        <!-- View toggle -->
+        <button
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+          (click)="toggleView()"
+          [attr.aria-label]="view() === 'list' ? 'Switch to board view' : 'Switch to list view'"
+        >
+          {{ view() === 'list' ? 'Board view' : 'List view' }}
+        </button>
+
+        <!-- Theme toggle -->
+        <button
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+          (click)="toggleTheme()"
+          [attr.aria-label]="theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          title="Toggle theme"
+        >
+          {{ theme() === 'dark' ? 'Light mode' : 'Dark mode' }}
+        </button>
+
+        <button
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+          (click)="logout()"
+        >
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto max-w-7xl px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Sidebar -->
+    <aside class="lg:col-span-3 space-y-6">
+      <!-- Filters -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold">Filters</h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">{{ filtered().length }} shown</span>
+        </div>
+
+        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Search</label>
+        <input
+          class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:placeholder:text-slate-500"
+          placeholder="Title, description, category…"
+          [ngModel]="q()"
+          (ngModelChange)="q.set($event)"
+        />
+
+        <div class="mt-3 grid grid-cols-1 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Category</label>
+            <select
+              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
+                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                     dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100"
+              [ngModel]="category()"
+              (ngModelChange)="category.set($event)"
+            >
+              <option value="">All</option>
+              <option *ngFor="let c of categories()" [value]="c">{{ c }}</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Status</label>
+            <select
+              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
+                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                     dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100"
+              [ngModel]="status()"
+              (ngModelChange)="status.set($event)"
+            >
+              <option value="">All</option>
+              <option [value]="TaskStatus.TODO">Todo</option>
+              <option [value]="TaskStatus.IN_PROGRESS">In Progress</option>
+              <option [value]="TaskStatus.DONE">Done</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Sort</label>
+            <select
+              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
+                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                     dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100"
+              [ngModel]="sort()"
+              (ngModelChange)="sort.set($event)"
+            >
+              <option value="position">Position</option>
+              <option value="createdAt">Created</option>
+              <option value="title">Title</option>
+            </select>
+          </div>
+        </div>
+
+        <div *ngIf="error()" class="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
+          {{ error() }}
+        </div>
+      </section>
+
+      <!-- Create task -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/5">
+        <h2 class="text-sm font-semibold mb-3">Create task</h2>
+
+        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Title</label>
+        <input
+          class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:placeholder:text-slate-500"
+          placeholder="What needs doing?"
+          [ngModel]="newTitle()"
+          (ngModelChange)="newTitle.set($event)"
+        />
+
+        <div class="mt-3 grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Category</label>
+            <select
+              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
+                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                     dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100"
+              [ngModel]="newCategory()"
+              (ngModelChange)="newCategory.set($event)"
+            >
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+
+          <div class="flex items-end">
+            <button
+              class="w-full rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors
+                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:opacity-50"
+              (click)="create()"
+              [disabled]="!newTitle().trim()"
+            >
+              Add
+            </button>
+          </div>
+        </div>
+
+        <label class="mt-3 block text-xs font-medium text-slate-600 dark:text-slate-300">Description</label>
+        <textarea
+          class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:placeholder:text-slate-500"
+          rows="3"
+          placeholder="Optional details…"
+          [ngModel]="newDescription()"
+          (ngModelChange)="newDescription.set($event)"
+        ></textarea>
+
+        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          Tip: Drag tasks to reorder. Position updates automatically.
+        </p>
+      </section>
+    </aside>
+
+    <!-- Main content -->
+    <main class="lg:col-span-9 space-y-4">
+      <!-- Header row -->
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold">Tasks</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            {{ view() === 'list' ? 'Edit inline, change status, drag to reorder.' : 'Drag tasks across columns to change status.' }}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+            {{ filtered().length }} tasks
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div *ngIf="isLoading()" class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/5">
+        <div class="space-y-3">
+          <div class="h-12 rounded-xl bg-slate-100 animate-pulse dark:bg-white/5"></div>
+          <div class="h-12 rounded-xl bg-slate-100 animate-pulse dark:bg-white/5"></div>
+          <div class="h-12 rounded-xl bg-slate-100 animate-pulse dark:bg-white/5"></div>
+        </div>
+      </div>
+
+      <section *ngIf="!isLoading()" class="rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-white/5">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between dark:border-white/10">
+          <div class="text-sm text-slate-600 dark:text-slate-400">
+            {{ view() === 'list' ? 'Drag handle to reorder' : 'Drag between columns to change status' }}
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-500">Sorted by {{ sort() }}</div>
+        </div>
+
+        <ng-container [ngSwitch]="view()">
+          <!-- LIST VIEW -->
+          <div *ngSwitchCase="'list'" class="p-3" cdkDropList (cdkDropListDropped)="onDrop($event)">
+            <div
+              *ngFor="let t of filtered(); let i = index"
+              cdkDrag
+              class="group rounded-2xl border border-slate-200 bg-white p-4 mb-3 hover:bg-slate-50 transition-colors
+                     dark:border-white/10 dark:bg-slate-950/30 dark:hover:bg-slate-950/40"
+            >
+              <div class="flex items-start gap-3">
+                <div
+                  class="mt-1 h-9 w-9 rounded-xl border border-slate-200 bg-slate-50 grid place-items-center text-slate-500 cursor-grab active:cursor-grabbing
+                         dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
+                  cdkDragHandle
+                  title="Drag to reorder"
+                >
+                  <span class="text-lg leading-none">⋮⋮</span>
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs rounded-full px-2 py-1 border border-slate-200 bg-slate-50 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+                      {{ t.status }}
+                    </span>
+                    <span class="text-xs rounded-full px-2 py-1 border border-slate-200 bg-slate-50 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+                      {{ t.category || 'Uncategorized' }}
+                    </span>
+                    <span class="text-xs text-slate-500 dark:text-slate-500">#{{ t.position }}</span>
+                  </div>
+
+                  <input
+                    class="mt-3 w-full bg-transparent text-base font-semibold text-slate-900 placeholder:text-slate-400
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg px-2 py-1 -mx-2
+                           dark:text-slate-100 dark:placeholder:text-slate-600"
+                    [ngModel]="t.title"
+                    (ngModelChange)="updateTask(t, { title: $event })"
+                    placeholder="Task title"
+                  />
+
+                  <textarea
+                    class="mt-2 w-full bg-transparent text-sm text-slate-700 placeholder:text-slate-400
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg px-2 py-2 -mx-2
+                           dark:text-slate-300 dark:placeholder:text-slate-600"
+                    rows="2"
+                    [ngModel]="t.description"
+                    (ngModelChange)="updateTask(t, { description: $event })"
+                    placeholder="Add a description…"
+                  ></textarea>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <select
+                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                           dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100"
+                    [ngModel]="t.status"
+                    (ngModelChange)="updateTask(t, { status: $event })"
+                  >
+                    <option [value]="TaskStatus.TODO">TODO</option>
+                    <option [value]="TaskStatus.IN_PROGRESS">IN_PROGRESS</option>
+                    <option [value]="TaskStatus.DONE">DONE</option>
+                  </select>
+
+                  <button
+                    class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800 hover:bg-rose-100 transition-colors
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400
+                           dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20"
+                    (click)="deleteTask(t)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="filtered().length === 0" class="p-10 text-center">
+              <div class="mx-auto h-12 w-12 rounded-2xl border border-slate-200 bg-slate-50 grid place-items-center text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                <span class="text-xl">✓</span>
+              </div>
+              <h3 class="mt-4 text-base font-semibold">No matching tasks</h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Try clearing filters or create a new task.</p>
+            </div>
+          </div>
+
+          <!-- BOARD VIEW -->
+          <div *ngSwitchCase="'board'" class="p-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <!-- TODO -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/30">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="text-sm font-semibold">Todo</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-500">{{ todoList().length }}</div>
+                </div>
+
+                <div
+                  cdkDropList
+                  cdkDropListId="todoList"
+                  [cdkDropListData]="todoList()"
+                  [cdkDropListConnectedTo]="['inProgressList','doneList']"
+                  (cdkDropListDropped)="onBoardDrop(TaskStatus.TODO, $event)"
+                  class="min-h-[120px] space-y-3"
+                >
+                  <ng-container *ngFor="let t of todoList()">
+                    <div cdkDrag class="rounded-2xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-950/40">
+                      <div class="flex items-start gap-2">
+                        <div cdkDragHandle class="mt-0.5 h-8 w-8 rounded-xl border border-slate-200 bg-slate-50 grid place-items-center text-slate-500 cursor-grab active:cursor-grabbing dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+                          <span class="text-lg leading-none">⋮⋮</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-sm font-semibold truncate">{{ t.title }}</div>
+                          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{{ t.description || ' ' }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+              <!-- IN PROGRESS -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/30">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="text-sm font-semibold">In Progress</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-500">{{ inProgressList().length }}</div>
+                </div>
+
+                <div
+                  cdkDropList
+                  cdkDropListId="inProgressList"
+                  [cdkDropListData]="inProgressList()"
+                  [cdkDropListConnectedTo]="['todoList','doneList']"
+                  (cdkDropListDropped)="onBoardDrop(TaskStatus.IN_PROGRESS, $event)"
+                  class="min-h-[120px] space-y-3"
+                >
+                  <ng-container *ngFor="let t of inProgressList()">
+                    <div cdkDrag class="rounded-2xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-950/40">
+                      <div class="flex items-start gap-2">
+                        <div cdkDragHandle class="mt-0.5 h-8 w-8 rounded-xl border border-slate-200 bg-slate-50 grid place-items-center text-slate-500 cursor-grab active:cursor-grabbing dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+                          <span class="text-lg leading-none">⋮⋮</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-sm font-semibold truncate">{{ t.title }}</div>
+                          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{{ t.description || ' ' }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+              <!-- DONE -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-950/30">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="text-sm font-semibold">Done</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-500">{{ doneList().length }}</div>
+                </div>
+
+                <div
+                  cdkDropList
+                  cdkDropListId="doneList"
+                  [cdkDropListData]="doneList()"
+                  [cdkDropListConnectedTo]="['todoList','inProgressList']"
+                  (cdkDropListDropped)="onBoardDrop(TaskStatus.DONE, $event)"
+                  class="min-h-[120px] space-y-3"
+                >
+                  <ng-container *ngFor="let t of doneList()">
+                    <div cdkDrag class="rounded-2xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-950/40">
+                      <div class="flex items-start gap-2">
+                        <div cdkDragHandle class="mt-0.5 h-8 w-8 rounded-xl border border-slate-200 bg-slate-50 grid place-items-center text-slate-500 cursor-grab active:cursor-grabbing dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+                          <span class="text-lg leading-none">⋮⋮</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-sm font-semibold truncate">{{ t.title }}</div>
+                          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{{ t.description || ' ' }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="filtered().length === 0" class="p-10 text-center">
+              <div class="mx-auto h-12 w-12 rounded-2xl border border-slate-200 bg-slate-50 grid place-items-center text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                <span class="text-xl">✓</span>
+              </div>
+              <h3 class="mt-4 text-base font-semibold">No matching tasks</h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Try clearing filters or create a new task.</p>
+            </div>
+          </div>
+        </ng-container>
+      </section>
+    </main>
+  </div>
+</div>

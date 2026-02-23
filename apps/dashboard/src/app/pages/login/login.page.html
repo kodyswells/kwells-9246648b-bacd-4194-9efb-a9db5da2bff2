@@ -1,0 +1,51 @@
+<div class="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+  <div class="w-full max-w-md rounded-2xl bg-white shadow p-6">
+    <div class="mb-6">
+      <h1 class="text-2xl font-semibold">Task Dashboard</h1>
+      <p class="text-slate-600 mt-1">Sign in to manage tasks.</p>
+    </div>
+
+    <form (ngSubmit)="submit()" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Email</label>
+        <input
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring"
+          type="email"
+          name="email"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Password</label>
+        <input
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring"
+          type="password"
+          name="password"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <div
+        *ngIf="error()"
+        class="rounded-lg bg-red-50 border border-red-200 p-3 text-red-700 text-sm"
+      >
+        {{ error() }}
+      </div>
+
+      <button
+        class="w-full rounded-lg bg-slate-900 text-white py-2 font-medium disabled:opacity-60"
+        type="submit"
+        [disabled]="isSubmitting()"
+      >
+        {{ isSubmitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </div>
+</div>

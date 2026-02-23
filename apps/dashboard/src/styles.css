@@ -1,1 +1,20 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+/* CDK Drag and Drop polish */
+
+/* IMPORTANT: make `dark:` use the `.dark` class instead of prefers-color-scheme */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* CDK Drag and Drop polish */
+.cdk-drag-preview {
+  border-radius: 16px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drop-list-dragging .cdk-drag {
+  transition: transform 120ms;
+}

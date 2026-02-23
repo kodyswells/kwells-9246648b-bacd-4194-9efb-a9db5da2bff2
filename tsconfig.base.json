@@ -15,13 +15,8 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@kwells-9246648b-bacd-4194-9efb-a9db5da2bff2/data": [
-        "libs/data/src/index.ts"
-      ],
-      "@kwells-9246648b-bacd-4194-9efb-a9db5da2bff2/auth": [
-        "libs/auth/src/index.ts"
-      ],
-      "@kwells/data": ["libs/data/src/index.ts"]
+      "@kwells/data": ["libs/data/src/index.ts"],
+      "@kwells/auth": ["libs/auth/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
